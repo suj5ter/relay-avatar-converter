@@ -63,6 +63,7 @@ async function tileFrame(frame, previous, first, quality, tolerance, jpegEncode)
   const view = new DataView(meta.buffer);
   view.setUint16(4, portrait, true);
   view.setUint16(6, changed.length, true);
+  meta.set(changed, 8);
   if (!changed.length) return meta;
 
   const cols = Math.min(8, changed.length);
