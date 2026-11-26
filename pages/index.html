@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Relay Avatar Converter</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main>
+    <h1>Relay Avatar Converter</h1>
+    <p>Convert an MP4 into a 24 fps animation clip for the Waveshare 2.06 watch. The file is processed in this browser.</p>
+    <form id="converter">
+      <label for="file">MP4 file <span>Up to 4 MB</span></label>
+      <input id="file" name="file" type="file" accept=".mp4,video/mp4" required>
+      <label for="profile">Animation profile</label>
+      <select id="profile" name="profile">
+        <option value="dark">Watch face · Dark</option>
+        <option value="light">Watch face · Light</option>
+        <option value="call">Voice call portrait</option>
+      </select>
+      <button type="submit">Convert clip</button>
+      <div id="status" role="status" aria-live="polite"></div>
+      <a id="download" hidden download>Download watch clip</a>
+    </form>
+  </main>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
