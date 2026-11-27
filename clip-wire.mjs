@@ -36,6 +36,42 @@ export function accessUnits(raw) {
   return starts.map((start, index) => raw.subarray(start, starts[index + 1] ?? raw.length));
 }
 
+// Read the flat movi list of the single-stream AVI emitted by FFmpeg.
+export function blockFrames(raw) {
+  if (raw.length < 12) return null;
+  const view = new DataView(raw.buffer, raw.byteOffset, raw.byteLength);
+  const u32 = (offset) => view.getUint32(offset, true);
+  const tag = (offset, name) =>
+    [...name].every((letter, i) => raw[offset + i] === letter.charCodeAt(0));
+  if (!tag(0, 'RIFF') || !tag(8, 'AVI ') || u32(4) !== raw.length - 8) return null;
+  for (let list = 12; list + 8 <= raw.length;) {
+    const size = u32(list + 4);
+    const end = list + 8 + size;
+    const next = end + (size & 1);
+    if (next > raw.length) return null;
+    if (size >= 4 && tag(list, 'LIST') && tag(list + 8, 'movi')) {
+      const frames = [];
+      let bytes = 0;
+      let offset = list + 12;
+      while (offset + 8 <= end) {
+        const length = u32(offset + 4);
+        const start = offset + 8;
+        offset = start + length + (length & 1);
+        bytes += length + 12;
+        if (!tag(start - 8, '00dc') || length < 2 || length > 32764 || offset > end ||
+            frames.length >= frameLimit || bytes > clipBudget(true)) return null;
+        const frame = new Uint8Array(length + 4);
+        frame.set([77, 66, 50, 52]); // MB24
+        frame.set(raw.subarray(start, start + length), 4);
+        frames.push(frame);
+      }
+      return offset === end && frames.length >= 2 ? frames : null;
+    }
+    list = next;
+  }
+  return null;
+}
+
 function changedTiles(frame, previous, first, tolerance) {
   const changed = [];
   for (let index = 0; index < grid * grid; index++) {
